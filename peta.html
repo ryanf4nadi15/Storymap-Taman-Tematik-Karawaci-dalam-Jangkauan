@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Taman Kota Tangerang | Recharge in Nature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/leaflet-measure.css">
+<link rel="stylesheet" href="css/MarkerCluster.css">
+<link rel="stylesheet" href="css/fontawesome-all.min.css">
+<style>
+:root{--g1:#2b9348;--g2:#55a630;--gd:#1b4332;--gs:#e9f5ec;--o:#ff9f1c;--ink:#1d3328;--mut:#5f7266;--glass:rgba(255,255,255,.84);--line:rgba(43,147,72,.18)}
+*{box-sizing:border-box}
+html,body,#map{width:100%;height:100%;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+
+/* panel */
+#panel{position:absolute;z-index:1100;top:16px;left:16px;width:350px;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:16px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(27,67,50,.18);border:1px solid rgba(255,255,255,.7);transition:transform .25s ease,opacity .25s ease}
+#panel h1{margin:0;font-size:18px;font-weight:700;color:var(--gd);letter-spacing:-.01em}
+#panel .sub{margin:2px 0 12px;font-size:12px;color:var(--mut)}
+.banner{position:relative;margin-bottom:14px;padding:12px 34px 12px 14px;border-radius:14px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.banner b{display:block;font-size:14px;margin-bottom:4px}
+.banner p{margin:0;font-size:12.5px;line-height:1.5;opacity:.96}
+.banner button{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
+.search{position:relative;margin-bottom:10px}
+.search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--mut)}
+.search input{width:100%;padding:11px 12px 11px 36px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.search input:focus{outline:2px solid var(--g2);border-color:transparent}
+#results{display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden}
+#results button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid #eef3ef;background:#fff;font-size:13px}
+#results button:hover,#results button:focus-visible{background:var(--gs)}
+#results small,.list small{display:block;color:var(--mut);font-size:11.5px}
+.lbl{margin:14px 0 6px;font-size:12px;font-weight:600;color:var(--gd)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--g1);border-color:var(--g1);color:#fff}
+.count{margin-top:6px;font-size:12px;color:var(--mut)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;border:0;border-radius:12px;font-size:14px;font-weight:600}
+.btn.pri{margin-top:12px;background:var(--o);color:#3b2600}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.sec{background:var(--gs);color:var(--gd)}
+.btn.sec:hover{background:#d8eddd}
+.row{display:flex;gap:8px}
+.list{margin-top:8px}
+.list button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;font-size:13px}
+.list button:hover{background:var(--gs)}
+.list b{white-space:nowrap;color:var(--g1);font-size:12.5px}
+details{margin-top:14px}
+summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--gd);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"\f078";font-family:"Font Awesome 5 Free","Font Awesome 6 Free";font-weight:900;float:right;font-size:10px;color:var(--mut)}
+details[open] summary::after{content:"\f077"}
+.sw{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;cursor:pointer}
+.sw input{position:absolute;opacity:0}
+.sw .tr{flex:none;width:34px;height:20px;border-radius:20px;background:#cbd8ce;position:relative;transition:background .2s}
+.sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+.tr{background:var(--g1)}
+.sw input:checked+.tr::after{transform:translateX(14px)}
+.sw input:focus-visible+.tr{outline:2px solid var(--o);outline-offset:2px}
+.sw .dot svg{display:block;margin:0 auto}
+.sw .dot{width:16px;text-align:center;color:var(--mut);font-size:12px}
+.lg{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px;color:var(--mut)}
+.lg span{width:26px;height:0;border-top:3px solid}
+.src{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--mut)}
+.src a{color:var(--g1);font-weight:600}
+#fab{display:none;position:absolute;z-index:1100;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:11px 16px;border:0;border-radius:999px;background:var(--g1);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(27,67,50,.3)}
+#toast{position:absolute;z-index:1200;left:50%;top:16px;transform:translateX(-50%);max-width:90%;padding:10px 16px;border-radius:12px;background:var(--gd);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+
+
+/* tombol kembali */
+.back{position:absolute;z-index:1100;top:16px;right:16px;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--gd);font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(27,67,50,.2)}
+.back:hover{background:#fff}
+
+/* marker */
+.mk{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;color:#fff;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.mk.park{background:var(--g1)}
+.mk.park.hot{background:var(--o);transform:scale(1.2)}
+.mk.sta{background:#1d4e5f;width:26px;height:26px;font-size:11px}
+.mk.brt{background:#e07a00;width:26px;height:26px;font-size:11px}
+
+/* cluster */
+.cl{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.cl.park{background:var(--g1)}
+.cl.brt{background:#e07a00}
+.cl.m{font-size:14px}
+.cl.l{font-size:15px}
+.lg .box{width:26px;height:14px;border:2.5px solid #2b9348;background:#d8f3dc;border-radius:3px;flex:none}
+.lg .dash{width:26px;height:0;border-top:3px dashed #55a630;flex:none}
+.lg-h{margin:8px 0 2px;font-size:11.5px;font-weight:600;color:var(--gd)}
+.lg-h:first-child{margin-top:0}
+
+/* popup */
+.leaflet-popup-content-wrapper{padding:0;border-radius:16px;box-shadow:0 10px 30px rgba(27,67,50,.25)}
+.leaflet-popup-content{margin:0;font-family:Inter,system-ui,sans-serif}
+.pp{padding:14px 16px 12px}
+.pp h3{margin:0 18px 6px 0;font-size:15px;color:var(--gd);line-height:1.3}
+.pp .tag{display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:999px;background:var(--gs);color:var(--g1);font-size:11.5px;font-weight:600}
+.pp table{width:100%;border-collapse:collapse;font-size:12.5px}
+.pp th,.pp td{padding:6px 0;border-top:1px solid #edf2ee;vertical-align:top;text-align:left}
+.pp th{width:38%;padding-right:10px;font-weight:500;color:var(--mut)}
+.pp a.go{display:block;margin-top:10px;padding:9px;border-radius:10px;background:var(--g1);color:#fff;text-align:center;font-size:13px;font-weight:600;text-decoration:none}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mut)}
+.leaflet-bar,.leaflet-control-layers{border:0!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(27,67,50,.2)!important;overflow:hidden}
+.leaflet-bar a{color:var(--gd)}
+.leaflet-tooltip.kec-label{padding:0;border:0;background:transparent;box-shadow:none;pointer-events:none;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#1b4332;white-space:nowrap;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 0 6px rgba(255,255,255,.9)}
+.leaflet-tooltip.kec-label::before{display:none}
+#map.z-small .kec-label{display:none}
+#map.z-big .kec-label{font-size:14px}
+.leaflet-tile-pane{filter:saturate(.55) brightness(1.05) contrast(.95)}
+.leaflet-control-attribution{border-radius:8px 0 0 0;background:rgba(255,255,255,.75)!important;font-size:10px}
+
+@media(max-width:700px){
+ #panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:62vh;max-height:62dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ body.collapsed #panel{transform:translateY(115%);opacity:0;pointer-events:none}
+ #fab{display:block}
+ body:not(.collapsed) #fab{display:none}
+ .mobile-close{display:flex!important}
+ .leaflet-control-zoom{display:none}
+}
+.mobile-close{display:none;float:right;width:30px;height:30px;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--gs);color:var(--gd)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* transisi antar halaman */
+#veil{position:fixed;inset:0;z-index:5000;background:linear-gradient(135deg,#1b4332,#2b9348);opacity:0;pointer-events:none;animation:veilIn .7s ease-out}
+#veil.go{animation:none;opacity:1;transition:opacity .45s ease-in;pointer-events:all}
+@keyframes veilIn{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#veil{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="veil" aria-hidden="true"></div>
+<div id="map"></div>
+<a class="back" href="cerita.html" data-transition aria-label="Kembali ke storymap"><span aria-hidden="true">&lt;</span> Storymap</a>
+
+<aside id="panel" aria-label="Panel kontrol peta">
+  <button class="mobile-close" id="closePanel" aria-label="Tutup panel"><i class="fas fa-times"></i></button>
+  <h1>Taman Kota Tangerang</h1>
+  <p class="sub">Temukan taman dan cek jaraknya ke stasiun serta halte BRT</p>
+
+  <div class="banner" id="banner">
+    <b>Recharge in Nature</b>
+    <p>Meluangkan waktu di taman membantu menurunkan stres, menjaga mood, dan membuat tubuh lebih aktif. Yuk, jadwalkan jalan santai atau piknik kecil di taman terdekat.</p>
+    <button aria-label="Tutup banner" id="closeBanner"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="search">
+    <i class="fas fa-search"></i>
+    <input id="q" type="search" placeholder="Cari nama taman atau alamat" autocomplete="off" aria-label="Cari taman">
+    <div id="results"></div>
+  </div>
+
+  <div class="lbl">Kategori taman</div>
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count"></div>
+
+  <button class="btn pri" id="nearBtn"><i class="fas fa-location-arrow"></i> Taman Terdekat Saya</button>
+  <div class="list" id="nearList"></div>
+
+  <details open>
+    <summary>Layer peta</summary>
+    <div id="switches" style="margin-top:6px"></div>
+  </details>
+  <details>
+    <summary>Legenda</summary>
+    <div id="legend" style="margin-top:6px"></div>
+  </details>
+
+  <div class="lbl">Ekspor data taman</div>
+  <div class="row">
+    <button class="btn sec" id="expGeo"><i class="fas fa-file-code"></i> GeoJSON</button>
+    <button class="btn sec" id="expShp"><i class="fas fa-file-archive"></i> Shapefile</button>
+  </div>
+
+  <p class="src">Sumber data spasial. Pemerintah Kota Tangerang melalui <a href="https://maps.tangerangkota.go.id/" target="_blank" rel="noopener">maps.tangerangkota.go.id</a>. Basemap dari OpenStreetMap atau Esri sesuai cara halaman dibuka.</p>
+</aside>
+<button id="fab"><i class="fas fa-layer-group"></i> Menu peta</button>
+<div id="toast" role="status"></div>
+
+<script src="js/leaflet.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/leaflet-measure.js"></script>
+<script src="js/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mapbox/shp-write@0.4.3/shpwrite.js"></script>
+<script src="data/BatasKota_1.js"></script>
+<script src="data/BatasKecamatan_2.js"></script>
+<script src="data/JalanUtama_3.js"></script>
+<script src="data/Stasiun_4.js"></script>
+<script src="data/HalteBRT_5.js"></script>
+<script src="data/TamanKota_6.js"></script>
+<script>
+/* ---------- peta dasar ---------- */
+var map = L.map('map', {zoomControl:false, maxZoom:20, minZoom:10})
+  .fitBounds([[-6.2434,106.5392],[-6.0986,106.7429]]);
+new L.Hash(map);
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+map.attributionControl.addAttribution('Data <a href="https://maps.tangerangkota.go.id/" target="_blank" rel="noopener">Pemerintah Kota Tangerang</a>');
+/* OSM menolak permintaan tile tanpa Referer, yang terjadi saat file dibuka langsung (file:///).
+   Jadi file lokal memakai Esri Light Gray, sedangkan localhost atau hosting memakai OSM. */
+if (location.protocol === 'file:') {
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:20, maxNativeZoom:16,
+    attribution:'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors'
+  }).addTo(map);
+} else {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:20, maxNativeZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+}
+
+L.control.zoom({position:'bottomright'}).addTo(map);
+var measure = new L.Control.Measure({position:'bottomright', primaryLengthUnit:'meters', secondaryLengthUnit:'kilometers', primaryAreaUnit:'sqmeters', secondaryAreaUnit:'hectares'}).addTo(map);
+var mt = document.querySelector('.leaflet-control-measure-toggle');
+if (mt) { mt.innerHTML = ''; mt.className += ' fas fa-ruler'; }
+
+/* ---------- helper ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pane(n, z){ map.createPane(n).style.zIndex = z; }
+function ll(f){ var g = f.geometry, c = g.type === 'MultiPoint' ? g.coordinates[0] : g.coordinates; return L.latLng(c[1], c[0]); }
+function fmt(d){ return d < 1000 ? Math.round(d) + ' m' : (d/1000).toFixed(1) + ' km'; }
+function ico(cls, fa){ return L.divIcon({className:'', html:'<span class="mk '+cls+'"><i class="fas '+fa+'"></i></span>', iconSize:[30,30], iconAnchor:[15,15], popupAnchor:[0,-14]}); }
+function clusterIcon(cls){
+  return function(c){
+    var n = c.getChildCount(), sz = n < 10 ? 36 : n < 50 ? 42 : 50, k = n < 10 ? '' : n < 50 ? ' m' : ' l';
+    return L.divIcon({className:'', html:'<div class="cl ' + cls + k + '" style="width:' + sz + 'px;height:' + sz + 'px">' + n + '</div>', iconSize:[sz, sz]});
+  };
+}
+var toastT;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 3500); }
+function popup(title, tag, rows, extra){
+  rows = rows.filter(function(r){ return r[1] !== null && r[1] !== undefined && r[1] !== ''; });
+  return '<div class="pp"><h3>' + esc(title || 'Tanpa nama') + '</h3>' + (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') +
+    '<table>' + rows.map(function(r){ return '<tr><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' + (extra || '') + '</div>';
+}
+function nearest(p, data){
+  var best = null, d = Infinity;
+  data.features.forEach(function(f){ if (!f.geometry) return; var x = map.distance(p, ll(f)); if (x < d) { d = x; best = f; } });
+  return best ? {f:best, d:d} : null;
+}
+
+/* ---------- polygon dan garis ---------- */
+pane('pKota', 401); pane('pKec', 402); pane('pJalan', 403); pane('pSta', 404); pane('pBrt', 405); pane('pTaman', 406);
+
+var layerKota = L.geoJson(json_BatasKota_1, {pane:'pKota', interactive:false,
+  style:{color:'#2b9348', weight:2.5, fill:true, fillColor:'#d8f3dc', fillOpacity:.45}}).addTo(map);
+
+var layerKec = L.geoJson(json_BatasKecamatan_2, {pane:'pKec',
+  style:{color:'#55a630', weight:1.5, dashArray:'6,6', fill:true, fillOpacity:0},
+  onEachFeature:function(f, l){
+    l.bindPopup(popup(f.properties.namobj, 'Kecamatan', []));
+    if (f.properties.namobj) l.bindTooltip(esc(f.properties.namobj), {permanent:true, direction:'center', className:'kec-label', opacity:1});
+    l.on('mouseover', function(){ l.setStyle({fillOpacity:.12, fillColor:'#55a630'}); });
+    l.on('mouseout', function(){ l.setStyle({fillOpacity:0}); });
+  }}).addTo(map);
+
+var road = {
+  'Jalan Tol':{c:'#e76f51', w:4}, 'Jalan Arteri Primer':{c:'#f4a259', w:3.5}, 'Jalan Arteri Sekunder':{c:'#f6bd60', w:3},
+  'Jalan Kolektor Primer':{c:'#8ab17d', w:2.5}, 'Jalan Kolektor Sekunder':{c:'#b5c99a', w:2}, 'Jalan KA':{c:'#6d6875', w:2, d:'2,5'}
+};
+var layerJalan = L.geoJson(json_JalanUtama_3, {pane:'pJalan',
+  style:function(f){ var r = road[f.properties.fungsi_jln] || {c:'#999', w:2}; return {color:r.c, weight:r.w, opacity:.95, dashArray:r.d || '', lineCap:'round', lineJoin:'round'}; },
+  onEachFeature:function(f, l){ l.bindPopup(popup(f.properties.nama, f.properties.fungsi_jln, [['Fungsi jalan', f.properties.fungsi_jln]])); }
+}).addTo(map);
+
+/* ---------- stasiun dan halte ---------- */
+function pointLayer(data, pn, icon, fn, clsCluster){
+  var gj = L.geoJson(data, {pane:pn,
+    pointToLayer:function(f, p){ return L.marker(p, {icon:icon, pane:pn}); },
+    onEachFeature:function(f, l){ l.bindPopup(fn(f.properties), {maxWidth:280}); }
+  });
+  if (!clsCluster) return gj.addTo(map);
+  var cg = L.markerClusterGroup({clusterPane:pn, maxClusterRadius:45, disableClusteringAtZoom:16,
+    showCoverageOnHover:false, iconCreateFunction:clusterIcon(clsCluster)});
+  cg.addLayer(gj);
+  return cg.addTo(map);
+}
+var layerSta = pointLayer(json_Stasiun_4, 'pSta', ico('sta','fa-train'), function(p){ return popup(p.namobj, 'Stasiun', [['Kelas', p.kelas]]); });
+var layerBrt = pointLayer(json_HalteBRT_5, 'pBrt', ico('brt','fa-bus'), function(p){ return popup(p.nama_halte, 'Halte BRT', [['Jenis', p.jenis_halt], ['Tipe', p.tipe_halte]]); }, 'brt');
+
+/* ---------- taman kota ---------- */
+var parks = [], state = {cat:'Semua'};
+var parkGroup = L.markerClusterGroup({clusterPane:'pTaman', maxClusterRadius:50, disableClusteringAtZoom:16,
+  showCoverageOnHover:false, spiderfyOnMaxZoom:true, iconCreateFunction:clusterIcon('park')}).addTo(map);
+
+function parkPopup(f){
+  var p = f.properties, pos = ll(f), s = nearest(pos, json_Stasiun_4), h = nearest(pos, json_HalteBRT_5);
+  var go = '<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + pos.lat + ',' + pos.lng + '">Buka rute di Google Maps</a>';
+  return popup(p.namobj, p.kategori, [
+    ['Alamat', p.alamat], ['Jenis', p.jenis],
+    ['Stasiun terdekat', s ? s.f.properties.namobj + ' (' + fmt(s.d) + ')' : ''],
+    ['Halte BRT terdekat', h ? h.f.properties.nama_halte + ' (' + fmt(h.d) + ')' : '']
+  ], go);
+}
+json_TamanKota_6.features.forEach(function(f){
+  if (!f.geometry) return;
+  var m = L.marker(ll(f), {icon:ico('park','fa-tree'), pane:'pTaman', riseOnHover:true});
+  m.bindPopup(function(){ return parkPopup(f); }, {maxWidth:290});
+  parks.push({f:f, m:m});
+});
+
+function visible(p){ return state.cat === 'Semua' || p.f.properties.kategori === state.cat; }
+function applyFilter(){
+  parkGroup.clearLayers();
+  var n = 0;
+  parks.forEach(function(p){ if (visible(p)) { parkGroup.addLayer(p.m); n++; } });
+  $('count').textContent = n + ' taman ditampilkan';
+  document.querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cat === state.cat); });
+}
+var cats = ['Semua'];
+parks.forEach(function(p){ var k = p.f.properties.kategori; if (k && cats.indexOf(k) < 0) cats.push(k); });
+$('chips').innerHTML = cats.map(function(c){ return '<button class="chip" data-cat="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>'; }).join('');
+$('chips').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (b) { state.cat = b.dataset.cat; applyFilter(); } });
+applyFilter();
+
+function showPark(p){
+  if (!visible(p)) { state.cat = 'Semua'; applyFilter(); }
+  map.flyTo(p.m.getLatLng(), Math.max(map.getZoom(), 16), {duration:.8});
+  map.once('moveend', function(){ parkGroup.zoomToShowLayer(p.m, function(){ p.m.openPopup(); }); });
+}
+
+/* ---------- pencarian ---------- */
+$('q').addEventListener('input', function(){
+  var v = this.value.trim().toLowerCase(), box = $('results');
+  if (v.length < 2) { box.style.display = 'none'; return; }
+  var hit = parks.filter(function(p){ var a = p.f.properties; return ((a.namobj || '') + ' ' + (a.alamat || '') + ' ' + (a.kategori || '')).toLowerCase().indexOf(v) > -1; }).slice(0, 6);
+  box.innerHTML = hit.length ? hit.map(function(p, i){ var a = p.f.properties; return '<button data-i="' + parks.indexOf(p) + '">' + esc(a.namobj || 'Tanpa nama') + '<small>' + esc(a.alamat || a.kategori || '') + '</small></button>'; }).join('') : '<button disabled>Taman tidak ditemukan</button>';
+  box.style.display = 'block';
+});
+$('results').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-i]'); if (!b) return;
+  $('results').style.display = 'none'; $('q').value = '';
+  showPark(parks[+b.dataset.i]);
+  if (innerWidth < 700) document.body.classList.add('collapsed');
+});
+
+/* ---------- taman terdekat saya ---------- */
+var me = null;
+$('nearBtn').addEventListener('click', function(){
+  if (!navigator.geolocation) return toast('Browser Anda tidak mendukung lokasi.');
+  toast('Mencari lokasi Anda...');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var u = L.latLng(pos.coords.latitude, pos.coords.longitude);
+    if (me) map.removeLayer(me);
+    me = L.circleMarker(u, {radius:8, color:'#fff', weight:3, fillColor:'#ff9f1c', fillOpacity:1}).addTo(map).bindTooltip('Lokasi Anda');
+    var list = parks.map(function(p){ return {p:p, d:map.distance(u, p.m.getLatLng())}; }).sort(function(a, b){ return a.d - b.d; }).slice(0, 5);
+    $('nearList').innerHTML = list.map(function(x, i){ return '<button data-i="' + parks.indexOf(x.p) + '"><span>' + esc(x.p.f.properties.namobj || 'Tanpa nama') + '<small>' + esc(x.p.f.properties.kategori || '') + '</small></span><b>' + fmt(x.d) + '</b></button>'; }).join('');
+    if (list[0].d > 30000) toast('Lokasi Anda jauh dari Kota Tangerang. Jarak dihitung dari titik tersebut.');
+    map.fitBounds(L.latLngBounds([u, list[0].p.m.getLatLng()]).pad(.5), {maxZoom:17});
+    map.once('moveend', function(){ parkGroup.zoomToShowLayer(list[0].p.m, function(){ list[0].p.m.openPopup(); }); });
+    if (innerWidth < 700) document.body.classList.add('collapsed');
+  }, function(){
+    toast('Lokasi tidak bisa diakses. Pastikan izin lokasi aktif dan situs dibuka lewat HTTPS.');
+  }, {enableHighAccuracy:true, timeout:10000});
+});
+$('nearList').addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if (b) showPark(parks[+b.dataset.i]); });
+
+/* ---------- ekspor ---------- */
+function filtered(){ return {type:'FeatureCollection', features:parks.filter(visible).map(function(p){ return p.f; })}; }
+function save(name, blob){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500); }
+$('expGeo').addEventListener('click', function(){
+  save('taman_kota_tangerang.geojson', new Blob([JSON.stringify(filtered(), null, 1)], {type:'application/geo+json'}));
+});
+$('expShp').addEventListener('click', function(){
+  if (!window.shpwrite) return toast('Library shapefile belum termuat. Cek koneksi internet.');
+  try {
+    var b64 = shpwrite.zip(filtered(), {folder:'taman_kota', types:{point:'taman_kota'}});
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    save('taman_kota_tangerang_shp.zip', new Blob([u8], {type:'application/zip'}));
+  } catch (err) { toast('Ekspor shapefile gagal. Coba GeoJSON.'); }
+});
+
+/* ---------- layer switch dan legenda ---------- */
+var defs = [
+  ['Taman kota', parkGroup, 'fa-tree'], ['Halte BRT', layerBrt, 'fa-bus'], ['Stasiun', layerSta, 'fa-train'],
+  ['Jalan utama', layerJalan, 'fa-road'], ['Batas kecamatan', layerKec, '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" fill="none" stroke="#55a630" stroke-width="1.8" stroke-dasharray="3 2"/></svg>'], ['Batas kota', layerKota, '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" fill="#d8f3dc" stroke="#2b9348" stroke-width="1.8"/></svg>']
+];
+$('switches').innerHTML = defs.map(function(d, i){
+  return '<label class="sw"><input type="checkbox" data-i="' + i + '" checked><span class="tr"></span><span class="dot">' + (d[2].charAt(0) === '<' ? d[2] : '<i class="fas ' + d[2] + '"></i>') + '</span>' + d[0] + '</label>';
+}).join('');
+$('switches').addEventListener('change', function(e){ var d = defs[+e.target.dataset.i]; e.target.checked ? map.addLayer(d[1]) : map.removeLayer(d[1]); });
+var legRoad = Object.keys(road).map(function(k){ var r = road[k]; return '<div class="lg"><span style="border-color:' + r.c + ';border-top-style:' + (r.d ? 'dashed' : 'solid') + '"></span>' + k + '</div>'; }).join('');
+$('legend').innerHTML =
+  '<div class="lg-h">Batas wilayah</div>' +
+  '<div class="lg"><span class="box"></span>Batas kota</div>' +
+  '<div class="lg"><span class="dash"></span>Batas kecamatan</div>' +
+  '<div class="lg-h">Jalan</div>' + legRoad;
+
+/* ---------- label kecamatan mengikuti zoom ---------- */
+function zoomLabels(){
+  var z = map.getZoom(), c = map.getContainer();
+  c.classList.toggle('z-small', z < 11);
+  c.classList.toggle('z-big', z >= 15);
+}
+map.on('zoomend', zoomLabels); zoomLabels();
+
+/* ---------- panel ---------- */
+$('closeBanner').addEventListener('click', function(){ $('banner').style.display = 'none'; });
+$('fab').addEventListener('click', function(){ document.body.classList.remove('collapsed'); });
+$('closePanel').addEventListener('click', function(){ document.body.classList.add('collapsed'); });
+if (innerWidth < 700) document.body.classList.add('collapsed');
+L.DomEvent.disableClickPropagation($('panel'));
+L.DomEvent.disableScrollPropagation($('panel'));
+</script>
+
+<script>
+/* transisi halus saat pindah halaman */
+(function(){
+  var veil = document.getElementById('veil');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-transition]');
+    if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    veil.classList.add('go');
+    setTimeout(function(){ location.href = a.href; }, 450);
+  });
+  /* kalau pengguna menekan tombol back browser, veil jangan menutupi halaman */
+  window.addEventListener('pageshow', function(e){ if (e.persisted) veil.classList.remove('go'); });
+})();
+</script>
+</body>
+</html>

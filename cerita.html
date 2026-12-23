@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taman Tematik Karawaci dalam Jangkauan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/leaflet.css">
+<style>
+:root{--g1:#2b9348;--g2:#55a630;--gd:#1b4332;--gs:#e9f5ec;--o:#ff9f1c;--ink:#1d3328;--mut:#5f7266}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f6fbf7;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--g1);font-weight:600}
+:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.cover{position:relative;min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 24px 56px;color:#fff;background:radial-gradient(circle at 15% 20%,rgba(85,166,48,.55),transparent 45%),radial-gradient(circle at 85% 80%,rgba(255,159,28,.25),transparent 40%),linear-gradient(135deg,#1b4332,#2b9348)}
+.cover h1{max-width:820px;font-size:clamp(2rem,5.5vw,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.025em}
+.cover .sub{max-width:620px;margin-top:18px;font-size:clamp(1rem,2.2vw,1.2rem);opacity:.92}
+.cover .go{margin-top:30px;font-size:13px;opacity:.8}
+.cover{overflow:hidden}
+.cover{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:56px 24px 0}
+.cover .txt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0 28px}
+.scene{display:block;position:relative;height:190px;width:calc(100% + 48px);margin:0 -24px;pointer-events:none}
+.nav{position:sticky;top:0;z-index:2000;height:54px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(43,147,72,.15);box-shadow:0 2px 12px rgba(27,67,50,.08);overflow-x:auto;white-space:nowrap}
+.nav a{padding:8px 14px;border-radius:999px;color:var(--mut);font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.nav a:hover{color:var(--gd);background:var(--gs)}
+.nav a.on{background:var(--g1);color:#fff}
+.nav a.ext{margin-left:10px;background:var(--o);color:#3b2600}
+html{scroll-padding-top:60px}
+.bg.just p{text-align:justify;hyphens:auto}
+.bg ul{margin:10px 0 0 18px}.bg li{margin-top:6px}
+.bg h3{margin-top:26px;font-size:1.05rem;color:var(--gd)}
+.cover h1,.cover .sub,.cover .go{position:relative;z-index:2;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.cloud{animation:drift 60s linear infinite alternate}
+.cloud.c2{animation-duration:80s;animation-direction:alternate-reverse}
+.rider{animation:ride 30s linear infinite}
+.spoke{transform-box:fill-box;transform-origin:center;animation:spin 1.1s linear infinite}
+.sun{transform-box:fill-box;transform-origin:center;animation:pulse 6s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+@keyframes ride{from{transform:translateX(-160px)}to{transform:translateX(1600px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bg{max-width:720px;margin:0 auto;padding:56px 24px 40px}
+.bg h2,.card h3{color:var(--gd);letter-spacing:-.01em}
+.bg h2,.bg h3{text-align:center}
+.cta-c{margin:22px 0 8px;text-align:center}
+.cta-c .btn{margin:0}
+.bg h2{margin-bottom:12px;font-size:1.6rem}
+.story{display:grid;grid-template-columns:minmax(320px,440px) 1fr;align-items:start}
+.mapwrap{grid-column:2;grid-row:1;position:sticky;top:54px;height:calc(100vh - 54px);height:calc(100dvh - 54px)}
+.steps{grid-column:1;grid-row:1}
+#map{width:100%;height:100%;background:#eef4ef}
+.ctl,.legend{position:absolute;z-index:1000;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 22px rgba(27,67,50,.18);font-size:12.5px}
+.ctl{top:14px;left:14px;padding:8px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl button{padding:5px 11px;border:1px solid rgba(43,147,72,.3);border-radius:999px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+.ctl button[aria-pressed=true]{background:var(--g1);border-color:var(--g1);color:#fff}
+.legend{left:14px;bottom:26px;padding:10px 12px;max-width:260px}
+.legend div{display:flex;align-items:center;gap:8px;padding:2px 0}
+.legend i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.step{min-height:92vh;display:flex;align-items:center;padding:24px}
+.card{width:100%;padding:24px;border-radius:18px;background:#fff;border:1px solid rgba(43,147,72,.15);box-shadow:0 8px 26px rgba(27,67,50,.1);opacity:.5;transition:opacity .3s}
+.step.on .card{opacity:1}
+.card h3{margin-bottom:8px;font-size:1.2rem}
+.card p{margin-top:8px;font-size:15px}
+.card .lab{margin-bottom:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g2)}
+.big{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;line-height:1.2;color:var(--g1)}
+.big b{color:var(--o)}
+.small{font-size:13px!important;color:var(--mut)}
+.br{margin:10px 0}.br span{display:block;font-size:13px;font-weight:600}
+.tk{height:10px;margin:3px 0;border-radius:6px;background:#e6efe8;overflow:hidden}.tk i{display:block;height:100%;background:var(--g1)}
+.br em{font-size:12px;font-style:normal;color:var(--mut)}
+.card ul{margin:10px 0 0 18px;font-size:15px}.card li{margin-top:6px}
+.btn{display:inline-block;margin:14px 10px 0 0;padding:11px 22px;border-radius:999px;background:var(--o);color:#3b2600;font-weight:700;text-decoration:none}
+.btn.alt{background:var(--gs);color:var(--gd)}
+.src{margin-top:14px;font-size:12.5px;color:var(--mut)}.src li{margin-top:4px}
+.err{margin:16px;padding:14px;border-radius:12px;background:#fff3cd;color:#664d03;font-size:14px}
+@media(max-width:800px){
+ .story{display:block}
+ .nav{height:48px;justify-content:flex-start;padding:0 10px}
+ .nav a{padding:6px 11px;font-size:13px}
+ html{scroll-padding-top:54px}
+ .mapwrap{top:48px;height:46vh;z-index:50}
+ .step{min-height:70vh;align-items:flex-start;padding:20px 16px}
+ .legend{display:none}
+ .ctl{top:8px;left:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.rider{transform:translateX(900px)}}
+.ph{position:relative;margin:-8px -8px 14px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--gs)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.empty{display:flex;align-items:center;justify-content:center;color:var(--g1);font-size:13px;font-weight:600}
+.ph.empty img{display:none}
+.ph.empty::after{content:"Foto taman menyusul"}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 10px;background:rgba(0,0,0,.45);color:#fff;font-size:11px}
+.chips span{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;background:var(--gs);color:var(--gd);font-size:12.5px;font-weight:600}
+.chips span.ok{background:var(--g1);color:#fff}.chips span.no{background:#ffe3b3;color:#5a3600}
+.card h4{margin-top:12px;font-size:14px;color:var(--gd)}
+ol.lst{margin:12px 0 0;list-style:none}.lst li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #edf2ee;font-size:14px}
+.lst b{color:var(--g1)}
+sup a{font-size:11px;text-decoration:none}
+ul.src{padding-left:20px;text-align:left}
+.mk{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;background:var(--g1);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.mk.hot{background:var(--o);color:#3b2600;transform:scale(1.2)}
+</style>
+</head>
+<body>
+<header class="cover">
+  
+
+  
+    <div class="txt">
+  <h1>Taman Tematik Karawaci dalam Jangkauan</h1>
+  <p class="sub">Melihat keterhubungan delapan taman tematik di Kecamatan Karawaci dengan jaringan transportasi umum.</p>
+  <p class="go">Gulir ke bawah untuk memulai</p>
+  </div>
+  <svg class="scene" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <symbol id="t1" viewBox="0 0 60 100"><rect x="27" y="55" width="6" height="45" rx="3" fill="currentColor"/><circle cx="30" cy="34" r="28" fill="currentColor"/></symbol>
+      <symbol id="t2" viewBox="0 0 60 100"><rect x="27" y="82" width="6" height="18" rx="2" fill="currentColor"/><path d="M30 0l24 38H6zM30 22l28 40H2zM30 46l30 40H0z" fill="currentColor"/></symbol>
+      <symbol id="t3" viewBox="0 0 60 100"><rect x="27" y="45" width="6" height="55" rx="3" fill="currentColor"/><ellipse cx="30" cy="30" rx="18" ry="30" fill="currentColor"/></symbol>
+    </defs>
+
+    <path d="M0 300C200 240 380 265 560 292S900 250 1100 282s250-30 340-12V400H0z" fill="#fff" opacity=".06"/>
+    <path d="M0 338C250 300 450 332 700 320s450-26 740 8V400H0z" fill="#fff" opacity=".09"/>
+
+    <g style="color:#fff">
+      <use href="#t2" x="20"  y="232" width="52" height="88" opacity="0.24"/>
+      <use href="#t1" x="95"  y="250" width="46" height="76" opacity="0.30"/>
+      <use href="#t3" x="170" y="262" width="34" height="62" opacity="0.24"/>
+      <use href="#t2" x="330" y="240" width="48" height="82" opacity="0.27"/>
+      <use href="#t1" x="400" y="226" width="64" height="104" opacity="0.33"/>
+      <use href="#t3" x="490" y="258" width="36" height="66" opacity="0.24"/>
+      <use href="#t2" x="760" y="244" width="46" height="78" opacity="0.24"/>
+      <use href="#t1" x="1010" y="230" width="62" height="100" opacity="0.33"/>
+      <use href="#t3" x="1090" y="256" width="38" height="68" opacity="0.24"/>
+      <use href="#t2" x="1160" y="226" width="54" height="94" opacity="0.30"/>
+      <use href="#t1" x="1250" y="248" width="48" height="78" opacity="0.27"/>
+      <use href="#t2" x="1340" y="236" width="52" height="88" opacity="0.24"/>
+    </g>
+    <g style="color:#a7e8a5">
+      <use href="#t1" x="235" y="244" width="52" height="84" opacity="0.36"/>
+      <use href="#t3" x="580" y="250" width="40" height="72" opacity="0.33"/>
+      <use href="#t2" x="650" y="230" width="58" height="98" opacity="0.36"/>
+      <use href="#t1" x="870" y="246" width="50" height="80" opacity="0.33"/>
+      <use href="#t3" x="940" y="262" width="32" height="58" opacity="0.30"/>
+    </g>
+
+    <!-- bangku taman -->
+    <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35" transform="translate(300 312)">
+      <path d="M0 0h44M2 -14h40M6 0v14M38 0v14"/>
+    </g>
+    <!-- lampu taman -->
+    <g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".32" transform="translate(830 330)">
+      <path d="M0 0v-62"/><circle cx="0" cy="-70" r="8" fill="#ffd37a" stroke="none" opacity=".9"/>
+    </g>
+    <!-- halte -->
+    <g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".32" transform="translate(1180 332)">
+      <path d="M0 0v-50M0 -50h52M52 -50v50"/><circle cx="26" cy="-30" r="9"/>
+    </g>
+
+    <!-- jalur -->
+    <rect y="340" width="1440" height="60" fill="#0f3d2a" opacity=".35"/>
+    <path d="M0 340h1440" stroke="#fff" stroke-width="2" opacity=".18"/>
+    <path d="M0 384h1440" stroke="#fff" stroke-width="3" stroke-dasharray="26 22" opacity=".25"/>
+
+    <!-- pesepeda -->
+    <g class="rider">
+      <g transform="translate(0 352)" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+        <circle cx="0" cy="0" r="14"/><circle cx="48" cy="0" r="14"/>
+        <path class="spoke" d="M-14 0h28"/><path class="spoke" d="M34 0h28"/>
+        <path d="M0 0L18 -4L14 -26L40 -28L48 0M14 -26L18 -4M40 -28l4 -7M38 -35h10"/>
+        <path d="M14 -28L30 -50"/>
+        <path d="M30 -48L42 -35"/>
+        <path d="M14 -26L28 -12L20 2"/>
+        <circle cx="34" cy="-58" r="6.5" fill="#ffd37a" stroke="none"/>
+      </g>
+    </g>
+  </svg>
+</header>
+
+<nav class="nav" id="nav" aria-label="Menu storymap">
+  <a href="#latar">Latar Belakang</a><a href="#akses">Akses</a><a href="#taman">Taman</a><a href="#kesimpulan">Kesimpulan</a><a href="peta.html" class="ext">Peta interaktif</a>
+</nav>
+
+<section class="bg just" id="latar">
+  <h2>Taman dan Manfaatnya bagi Kehidupan Kota</h2>
+  <p>Taman kota menjadi salah satu ruang bagi masyarakat untuk beristirahat, melepas penat, dan beraktivitas. Manfaat ini juga didukung oleh berbagai kajian kesehatan. WHO Regional Office for Europe (2016) menjelaskan bahwa taman dan ruang hijau dapat mendukung kesehatan fisik maupun mental melalui relaksasi, pengurangan stres, serta aktivitas fisik. Kajian WHO (2021) juga menunjukkan adanya hubungan positif antara keberadaan ruang hijau dan kesehatan mental.</p>
+  <p style="margin-top:12px">Namun, manfaat taman tidak akan dirasakan secara merata jika akses menuju taman masih terbatas. Di Kecamatan Karawaci, StoryMap ini mengajak kita menelusuri delapan taman tematik dan seberapa mudah masing-masing dijangkau melalui transportasi umum.</p>
+</section>
+
+<main class="story">
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="steps">
+    <section class="step" id="akses" data-mode="ukur"><div class="card">
+      <h3>Seberapa dekat aksesnya?</h3>
+      <p>Taman dianggap mudah dijangkau jika berada dalam radius <b><span data-b="T"></span> m</b> dari setidaknya satu halte BRT yang aktif atau stasiun. Jarak diukur dalam garis lurus dari lokasi taman. Lingkaran hijau pada peta menunjukkan area jangkauan setiap halte dan stasiun.</p>
+    </div></section>
+
+    <section class="step" data-mode="ringkas"><div class="card">
+      <div class="big" data-b="head"></div>
+      <p>Naik BRT, turun di halte terdekat, lalu berjalan sebentar. Begitulah perjalanan menuju delapan taman tematik di Karawaci. Jarak tengahnya hanya <b data-b="med"></b> m. <b data-b="nn"></b> berada <b data-b="nd"></b> m dari <b data-b="nh"></b>, sementara <b data-b="fn"></b>, yang paling jauh, berjarak <b data-b="fd"></b> m. Ikuti perjalanan ini dari taman yang paling dekat, lalu menjauh satu per satu.</p>
+      <ol class="lst" id="lst"></ol>
+    </div></section>
+
+    <div id="taman"></div><div id="parkSteps"></div>
+
+  </div>
+</main>
+
+<section class="bg just" id="kesimpulan">
+  <h2>Kesimpulan</h2>
+  <p id="concl"></p>
+  <div class="cta-c"><a class="btn" href="peta.html">Buka peta interaktif</a></div>
+  <h3>Sumber</h3>
+  <ul class="src" id="srcList"></ul>
+</section>
+
+
+<script src="js/leaflet.js"></script>
+<script src="data/BatasKota_1.js"></script>
+<script src="data/BatasKecamatan_2.js"></script>
+<script src="data/Stasiun_4.js"></script>
+<script src="data/HalteBRT_5.js"></script>
+<script src="data/TamanKota_6.js"></script>
+<script>
+if (typeof L === 'undefined' || typeof json_TamanKota_6 === 'undefined') {
+  document.body.insertAdjacentHTML('afterbegin', '<div class="err">Peta tidak bisa dimuat. Pastikan file ini berada di folder yang sama dengan folder js, css, dan data.</div>');
+} else (function(){
+var KEC = 'KARAWACI', KAT = 'Taman Tematik', T = 500, R = 6371000, cur = 'ukur', spot = 0, S;
+
+/* ---------- sumber, nomor mengikuti urutan di sini ---------- */
+var SRC = [
+ ['pemkot', 'Pemerintah Kota Tangerang. Data spasial taman kota, stasiun, halte BRT, dan batas wilayah. <a href="https://maps.tangerangkota.go.id/" target="_blank" rel="noopener">maps.tangerangkota.go.id</a>'],
+ ['who16', 'WHO Regional Office for Europe. 2016. <i>Urban green spaces and health.</i> <a href="https://iris.who.int/handle/10665/345751" target="_blank" rel="noopener">iris.who.int</a>'],
+ ['who21', 'WHO Regional Office for Europe. 2021. <i>Green and blue spaces and mental health: new evidence and perspectives for action.</i> Copenhagen.'],
+ ['merdeka', 'Merdeka.com. Nurul Diva Kautsar. <i>Yuk Bersantai di Taman Pisang Karawaci Tangerang, Wisata Keluarga Sejuk di Tengah Kota.</i> <a href="https://www.merdeka.com/jabar/read/8163132/yuk-bersantai-di-taman-pisang-karawaci-tangerang-wisata-keluarga-sejuk-di-tengah-kota" target="_blank" rel="noopener">merdeka.com</a>'],
+ ['umn', 'Yohanes, R. 2018. Perancangan kampanye sosial tentang taman tematik di Kota Tangerang. Tugas akhir, Universitas Multimedia Nusantara. <a href="https://kc.umn.ac.id/7634/5/BAB_III.pdf" target="_blank" rel="noopener">kc.umn.ac.id</a>'],
+ ['ueu', 'Universitas Esa Unggul. Skripsi tentang kualitas Taman Ekspresi dan Taman Pisang, Tangerang. <a href="https://digilib.esaunggul.ac.id/public/UEU-Undergraduate-14713-BABI.Image.Marked.pdf" target="_blank" rel="noopener">digilib.esaunggul.ac.id</a>'],
+ ['untar', 'Universitas Tarumanagara. Kajian sarana dan prasarana BRT Tayo koridor 2. <a href="https://journal.untar.ac.id/index.php/jstupa/article/view/22697/14308" target="_blank" rel="noopener">journal.untar.ac.id</a>'],
+ ['antara', 'Antara. 19 April 2022. <i>Disbudparman Tangerang buka 10 taman tematik jadi tempat ngabuburit.</i> <a href="https://megapolitan.antaranews.com/berita/187037/disbudparman-tangerang-buka-10-taman-tematik-jadi-tempat-ngabuburit" target="_blank" rel="noopener">antaranews.com</a>'],
+ ['undip', 'Universitas Diponegoro. Bab II kajian wisata di Kota Tangerang. <a href="https://eprints2.undip.ac.id/31171/3/BAB%20II.pdf" target="_blank" rel="noopener">eprints2.undip.ac.id</a>'],
+ ['umnrepo', 'Repositori Universitas Multimedia Nusantara. Bab I kajian tentang Sungai Cisadane dan waterfront Kota Tangerang. <a href="https://kc.umn.ac.id/id/eprint/17986/4/BAB_I.pdf" target="_blank" rel="noopener">kc.umn.ac.id</a>'],
+ ['jp', 'The Jakarta Post. 2016. <i>Cisadane River to host more parks, transportation system.</i> <a href="https://www.thejakartapost.com/travel/2016/09/07/cisadane-river-to-host-more-parks-transportation-system.html" target="_blank" rel="noopener">thejakartapost.com</a>']
+];
+
+/* ---------- isi cerita tiap taman. Tambahkan foto, cerita, dan aktivitas hasil survei di sini ---------- */
+var PARKS = {
+ 'Cisadane River Promanade': {foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8WbHEJy4T-lfVY-94ghDJ0GyQpIoOheJxuBo1xtwbwj1im0x7IWw_77Q&s=10', kredit:'Foto: Google Gambar', src:['umnrepo', 'jp'], hideLuas:false,
+   cerita:'Tepian Sungai Cisadane di Kota Tangerang dimanfaatkan sebagai ruang hijau, taman, promenade, dan ruang publik, dan pemerintah kota terus membenahi fasilitas di sepanjang sungai untuk memaksimalkan potensi wisatanya.', akt:[]},
+ 'Taman Pisang': {foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS33UCkYdGQMq2LI20iR2ERRjh79k_R7qVPQhH1M1qhKnLXiuQYI9FEAxY&s=10', kredit:'Foto: Google Gambar', src:['merdeka', 'umn', 'ueu'],
+   cerita:'Namanya merujuk pada pisang yang pernah menjadi komoditas andalan Tangerang. Lahannya dulu dipakai sebagai pasar pisang sebelum berfungsi kembali sebagai taman sejak 2011. Observasi tahun 2018 mencatat taman ini tidak menyediakan tempat parkir, hal yang membuat akses lewat halte terdekat makin relevan.',
+   akt:['Bermain di area playground dengan ayunan dan tiang gantung', 'Berswafoto di pisang raksasa berlampu', 'Bersantai di kursi taman']},
+ 'Taman Ekspresi': {foto:'https://abouttng.com/wp-content/uploads/2024/04/20240418_164149-scaled-e1713630966171.jpg', kredit:'Foto: abouttng.com', src:['umn', 'ueu', 'untar'],
+   cerita:'Taman ini bersebelahan dengan Taman Kunang-Kunang dan, seperti Taman Pisang, berada di perbatasan Karawaci dan Cibodas. Ciri khasnya spot foto berbentuk emotikon, dari senyum sampai menangis. Salah satu halte BRT Tayo koridor 2 memakai nama taman ini. Observasi tahun 2018 mencatat delapan spot foto, tiga arena bermain anak, satu perpustakaan kecil, serta toilet dan musala.',
+   akt:['Berfoto di spot emotikon', 'Bermain di arena bermain anak', 'Membaca di perpustakaan kecil', 'Beribadah di musala']},
+ 'Taman Kunang-Kunang': {foto:'https://i.ytimg.com/vi/tQ0rvNfsDxo/maxresdefault.jpg', kredit:'Foto: YouTube', src:['umn', 'antara'],
+   cerita:'Taman ini bersebelahan dengan Taman Ekspresi dan termasuk sepuluh taman tematik yang dibuka kembali oleh Disbudparman Kota Tangerang pada April 2022.', akt:[]},
+ 'Ecofarm Kampung Baru Karawaci': {foto:'https://img.antarafoto.com/cache/1200x799/2021/04/08/ecofarm-kampung-baru-tangerang-titi-dom.jpg', kredit:'Foto: Antara Foto', src:['antara'],
+   cerita:'Taman ini termasuk sepuluh taman tematik yang dibuka kembali oleh Disbudparman Kota Tangerang pada April 2022.', akt:[]},
+ 'Taman Nobar': {foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdDXtGoKrGZIuRFqtWkFJXJPjWgiNBE62ry5SBKYP5l5GGAqcwZKSenwY&s=10', kredit:'Foto: Google Gambar', src:['undip'], cerita:'Taman ini tercatat sebagai salah satu taman tematik di Kecamatan Karawaci.', akt:[]},
+ 'Taman Dayung': {foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPvSyfjQicr3xH4iEFB7XRuEWSMBOad4HLW4AIwB2vEg&s', kredit:'Foto: Google Gambar', src:[], cerita:'', akt:[]},
+ 'Kalipasir Promenade': {foto:'https://lh3.googleusercontent.com/gps-cs-s/ALf8eb5ujMzrH1-hDvY0onfRs-57bjrKoAJkP_sigLWzn8oSjFaOVkC_tdqZGHnF7-ce0jWpGsHSb8pQrz730Tc-aTRWXa42ys_tVoggctvaF_uof8TM7E4Fpx-90a5BLMW78yZlU8xDo75MoXOa=s1360-w1360-h1020-rw', kredit:'Foto: Google Maps', src:[], cerita:'', akt:[], hideLuas:true}
+};
+
+/* kalau foto dari internet gagal dimuat, coba file lokal, lalu tampilkan kotak kosong */
+window.imgErr = function(i){ if (i.dataset.alt && i.getAttribute('src') !== i.dataset.alt) i.src = i.dataset.alt; else i.parentNode.classList.add('empty'); };
+
+/* ---------- helper dan hitungan ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rad(x){ return x * Math.PI / 180; }
+function hav(a, b){ var dl = rad(b[0]-a[0]), dg = rad(b[1]-a[1]), h = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dg/2)*Math.sin(dg/2); return 2*R*Math.asin(Math.sqrt(h)); }
+function pt(f){ var c = f.geometry.coordinates; return [c[1], c[0]]; }
+function f1(x){ return x.toFixed(1).replace('.', ','); }
+function nm(x){ return Math.round(x).toLocaleString('id-ID'); }
+function title(s){ return String(s).toLowerCase().replace(/(^|\s)\S/g, function(c){ return c.toUpperCase(); }); }
+function med(a){ a = a.slice().sort(function(x, y){ return x - y; }); return a[Math.floor(a.length/2)]; }
+var HAL = json_HalteBRT_5.features.filter(function(f){ return f.geometry && f.properties.status !== 'tidak_aktif'; });
+var STA = json_Stasiun_4.features.filter(function(f){ return f.geometry; });
+function near(p, list, key){ var d = 1e12, n = '', l = null; list.forEach(function(f){ var q = pt(f), x = hav(p, q); if (x < d) { d = x; n = f.properties[key]; l = q; } }); return {d:d, n:n, l:l}; }
+var rows = json_TamanKota_6.features.filter(function(f){
+  return f.geometry && f.properties.kategori === KAT && (f.properties.wadmkc || '').trim().toUpperCase() === KEC;
+}).map(function(f){
+  var p = pt(f), h = near(p, HAL, 'nama_halte'), s = near(p, STA, 'namobj'), pr = f.properties, useH = h.d <= s.d;
+  return {n:(pr.namobj || '').trim(), kd:(pr.wadmkd || '').trim(), lu:pr.luas, ll:p, m:useH ? h.d : s.d, tn:useH ? h.n : s.n, tl:useH ? h.l : s.l, ts:!useH};
+}).sort(function(a, b){ return a.m - b.m; });
+var TR = [];
+HAL.concat(STA).forEach(function(f){
+  var q = pt(f); if (rows.some(function(r){ return hav(r.ll, q) <= 1500; })) TR.push({ll:q, n:f.properties.nama_halte || f.properties.namobj, sta:!f.properties.nama_halte});
+});
+function luasTxt(v){ var x = parseFloat(String(v == null ? '' : v).replace(/\./g, '').replace(',', '.')); return x > 0 ? 'sekitar ' + nm(x) + ' m\u00b2' : ''; }
+
+/* ---------- teks ---------- */
+function stats(){
+  var ok = rows.filter(function(r){ return r.m <= T; }).length, hub = {};
+  rows.forEach(function(r){ (hub[r.tn] = hub[r.tn] || []).push(r.n); });
+  var h = Object.keys(hub).sort(function(a, b){ return hub[b].length - hub[a].length; })[0];
+  return {N:rows.length, ok:ok, med:med(rows.map(function(r){ return r.m; })), hub:hub[h] && hub[h].length > 1 ? {n:h, p:hub[h]} : null};
+}
+function parkCard(r, i){
+  var c = PARKS[r.n] || {src:[], cerita:'', akt:[]}, slug = r.n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var lead = esc(r.n) + ' adalah taman tematik di Kelurahan ' + esc(title(r.kd || '-')) + ', Kecamatan Karawaci.';
+  var lu = c.hideLuas ? '' : luasTxt(r.lu);
+  var local = 'img/karawaci/' + slug + '.jpg';
+  return '<figure class="ph"><img src="' + esc(c.foto || local) + '" data-alt="' + local + '" alt="' + esc(r.n) + '" referrerpolicy="no-referrer" loading="lazy" onerror="imgErr(this)">' + (c.kredit ? '<figcaption>' + esc(c.kredit) + '</figcaption>' : '') + '</figure>' +
+    '<h3>' + (i + 1) + '. ' + esc(r.n) + '</h3>' +
+    '<div class="chips"><span>Kel. ' + esc(title(r.kd || '-')) + '</span>' + (lu ? '<span>' + lu + '</span>' : '') +
+    '<span class="' + (r.m <= T ? 'ok' : 'no') + '">' + nm(r.m) + ' m dari ' + esc(r.tn) + '</span></div>' +
+    '<p>' + lead + (c.cerita ? ' ' + c.cerita : '') + '</p>' +
+    (c.akt && c.akt.length ? '<h4>Yang bisa dilakukan</h4><ul>' + c.akt.map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul>' : '');
+}
+function dan(a){ a = a.map(esc); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1]; }
+function render(){
+  S = stats();
+  var a = rows[0], z = rows[rows.length - 1];
+  var v = {T:T, N:S.N, ok:S.ok, med:nm(S.med), head:S.ok === S.N ? 'Semua ' + S.N + ' taman terjangkau' : S.ok + ' dari ' + S.N + ' taman terjangkau',
+    nn:a.n, nd:nm(a.m), nh:a.tn, fn:z.n, fd:nm(z.m)};
+  document.querySelectorAll('[data-b]').forEach(function(e){ e.textContent = v[e.dataset.b]; });
+  $('#lst').innerHTML = rows.map(function(r, i){ return '<li><span><b>' + (i + 1) + '.</b> ' + esc(r.n) + '</span><span>' + nm(r.m) + ' m</span></li>'; }).join('');
+  rows.forEach(function(r, i){ $('#pc' + i).innerHTML = parkCard(r, i); });
+  $('#concl').innerHTML = 'Dari ' + S.N + ' taman tematik di Karawaci, ' + (S.ok === S.N ? 'semuanya' : S.ok + ' taman') + ' berada dalam ' + T + ' m dari halte atau stasiun. ' +
+    esc(a.n) + ' menjadi yang terdekat, hanya ' + nm(a.m) + ' m dari ' + esc(a.tn) + ', sedangkan ' + esc(z.n) + ' yang terjauh pada ' + nm(z.m) + ' m. ' +
+    (S.hub ? esc(S.hub.n) + ' bahkan melayani ' + (['', '', 'dua', 'tiga', 'empat', 'lima'][S.hub.p.length] || S.hub.p.length) + ' taman sekaligus, yaitu ' + dan(S.hub.p) + '. ' : '') +
+    'Keterhubungan dengan transportasi umum ini menjadi modal kuat agar taman tematik di Karawaci lebih mudah dikunjungi dan dinikmati warga.';
+  $('#legend').innerHTML = '<div><i style="background:#2b9348"></i>Taman tematik</div><div><i style="background:#1d4e5f"></i>Halte BRT</div>' +
+    (TR.some(function(x){ return x.sta; }) ? '<div><i style="background:#6d6875"></i>Stasiun</div>' : '') +
+    '<div><i style="background:#a7e8a5"></i>Jangkauan taman (' + T + ' m)</div>';
+}
+$('#srcList').innerHTML = SRC.map(function(x){ return '<li>' + x[1] + '</li>'; }).join('');
+$('#parkSteps').innerHTML = rows.map(function(r, i){ return '<section class="step" data-mode="park" data-i="' + i + '"><div class="card" id="pc' + i + '"></div></section>'; }).join('');
+
+/* ---------- peta ---------- */
+var map = L.map('map', {zoomControl:false, scrollWheelZoom:false, dragging:!L.Browser.mobile, tap:false, minZoom:10, maxZoom:19});
+L.control.zoom({position:'bottomright'}).addTo(map);
+if (location.protocol === 'file:') {
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:16, attribution:'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors'}).addTo(map);
+} else {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+}
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+map.attributionControl.addAttribution('Data <a href="https://maps.tangerangkota.go.id/" target="_blank" rel="noopener">Pemerintah Kota Tangerang</a>');
+['pK:401', 'pB:402', 'pT:403', 'pP:404', 'pS:405'].forEach(function(x){ var a = x.split(':'); map.createPane(a[0]).style.zIndex = a[1]; });
+L.geoJson(json_BatasKota_1, {pane:'pK', interactive:false, style:{color:'#cfe3d4', weight:1.5, fillColor:'#f1f8f3', fillOpacity:.6}}).addTo(map);
+L.geoJson(json_BatasKecamatan_2, {pane:'pK', interactive:false, style:function(f){
+  return String(f.properties.namobj || '').toUpperCase() === KEC ? {color:'#2b9348', weight:3, fillColor:'#d8f3dc', fillOpacity:.5} : {color:'#9bb8a3', weight:1, dashArray:'4,4', fillOpacity:0};
+}}).addTo(map);
+var bufG = L.layerGroup().addTo(map), trG = L.layerGroup().addTo(map), parkG = L.layerGroup().addTo(map), spG = L.layerGroup().addTo(map);
+function numIcon(n, hot){ return L.divIcon({className:'', html:'<span class="mk' + (hot ? ' hot' : '') + '">' + n + '</span>', iconSize:[30, 30], iconAnchor:[15, 15]}); }
+function apply(){
+  bufG.clearLayers(); trG.clearLayers(); parkG.clearLayers(); spG.clearLayers();
+  var isPark = cur === 'park', r = rows[spot], list = isPark ? [{ll:r.tl, n:r.tn, sta:r.ts}] : (cur === 'akhir' ? TR : TR);
+  list.forEach(function(x){
+    L.circle(x.ll, {radius:T, pane:'pB', stroke:false, fillColor:'#55a630', fillOpacity:.12, interactive:false}).addTo(bufG);
+    var m = L.circleMarker(x.ll, {pane:'pT', radius:x.sta ? 6 : 4, weight:1.5, color:'#fff', fillColor:x.sta ? '#6d6875' : '#1d4e5f', fillOpacity:1}).addTo(trG);
+    isPark ? m.bindTooltip(esc(x.n), {permanent:true, direction:'bottom'}) : m.bindTooltip(esc(x.n));
+  });
+  rows.forEach(function(p, i){ L.marker(p.ll, {pane:'pP', icon:numIcon(i + 1, isPark && i === spot)}).bindTooltip(esc(p.n)).addTo(parkG); });
+  if (isPark) L.polyline([r.ll, r.tl], {pane:'pS', color:'#ff9f1c', weight:3, dashArray:'6,6'}).addTo(spG);
+}
+function view(){
+  if (cur === 'park') { var r = rows[spot]; map.fitBounds(L.latLngBounds([r.ll, r.tl]).pad(.8), {maxZoom:17}); }
+  else map.fitBounds(L.latLngBounds(rows.map(function(p){ return p.ll; }).concat(TR.map(function(x){ return x.ll; }))).pad(.15));
+}
+var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+  if (!e.isIntersecting) return;
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.remove('on'); });
+  e.target.classList.add('on'); cur = e.target.dataset.mode; spot = +e.target.dataset.i || 0; apply(); view();
+}); }, {rootMargin:'-42% 0px -42% 0px'});
+document.querySelectorAll('.step').forEach(function(s){ io.observe(s); });
+window.addEventListener('resize', function(){ map.invalidateSize(); });
+render(); apply(); view();
+})();
+</script>
+<script>
+(function(){
+  var ls = [].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  function f(){
+    var on = null;
+    ls.forEach(function(a){ var e = document.getElementById(a.getAttribute('href').slice(1)); if (e && e.getBoundingClientRect().top <= 140) on = a; });
+    ls.forEach(function(a){ a.classList.toggle('on', a === on); });
+  }
+  window.addEventListener('scroll', f, {passive:true}); f();
+})();
+</script>
+</body>
+</html>

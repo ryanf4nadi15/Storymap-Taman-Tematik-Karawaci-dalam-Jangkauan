@@ -1,0 +1,293 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "499",
+    "fcode": "TMN217",
+    "namobj": "Median Jl. Kahuripan Raya Rw 016",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": " ",
+    "wadmkc": "CIBODAS",
+    "wadmkd": "CIBODAS BARU",
+    "alamat": " Jl. Kahuripan Raya 21-24, RT.004/RW.016, Cibodas Baru, Kec. Cibodas, Kota Tangerang, Banten 15138",
+    "koord_y": -6.20676,
+    "koord_x": 106.59942,
+    "luas": "302,90",
+    "jenis": "bukan tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.59942415900002,
+     -6.206764213999975
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1315",
+    "fcode": null,
+    "namobj": "Jalur Hijau Irigasi Sipon",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "TANAH TINGGI",
+    "alamat": "Tanah Tinggi, Kec. Tangerang, Kota Tangerang, Banten",
+    "koord_y": -6.18173,
+    "koord_x": 106.66455,
+    "luas": null,
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.664549722,
+     -6.181730852999976
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1328",
+    "fcode": null,
+    "namobj": "Median Jl. M. Yamin",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "BABAKAN",
+    "alamat": "Jl. M. Yamin, Babakan, Kec. Tangerang, Kota Tangerang, Banten 15118",
+    "koord_y": -6.18929,
+    "koord_x": 106.63858,
+    "luas": "825",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.63858434600002,
+     -6.189293099999986
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1329",
+    "fcode": null,
+    "namobj": "Median Jl. M. H. Thamrin",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "CIKOKOL",
+    "alamat": "Jl. Mh. Thamrin Kota Tangerang, RT.004/RW.006, Cikokol, Kec. Tangerang, Kota Tangerang, Banten 15117",
+    "koord_y": -6.20508,
+    "koord_x": 106.62802,
+    "luas": "3800",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.62802147399998,
+     -6.205083133000016
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1330",
+    "fcode": null,
+    "namobj": "Pulau Jalan Reklame Cikokol",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "BABAKAN",
+    "alamat": "Jl. MH. Thamrin No.40a, RT.002/RW.002, Babakan, Kec. Tangerang, Kota Tangerang, Banten 15117",
+    "koord_y": -6.19604,
+    "koord_x": 106.63046,
+    "luas": "150",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.63045853,
+     -6.19604349399998
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1331",
+    "fcode": null,
+    "namobj": "Median Jl. Juanda Neglasari",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "NEGLASARI",
+    "wadmkd": "KARANG ANYAR",
+    "alamat": "Jl. Juanda Karang Anyar, Kec. Neglasari, Kota Tangerang, Banten",
+    "koord_y": -6.15465,
+    "koord_x": 106.64191,
+    "luas": "8000",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.641913987,
+     -6.154648966000025
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1332",
+    "fcode": null,
+    "namobj": "Pulau Jalan Sitanala",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "NEGLASARI",
+    "wadmkd": "MEKARSARI",
+    "alamat": "Jl. DR Sitanala, Mekarsari, Kec. Neglasari, Kota Tangerang, Banten 15129",
+    "koord_y": -6.16022,
+    "koord_x": 106.63212,
+    "luas": "400",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.632121214,
+     -6.160216776000027
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1333",
+    "fcode": null,
+    "namobj": "Median Jalan Kelurahan Gembor",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "PERIUK",
+    "wadmkd": "GEMBOR ",
+    "alamat": "Jl. Regency, RT.003/RW.007, Gembor, Kec. Periuk, Kota Tangerang, Banten 15133",
+    "koord_y": -6.17201,
+    "koord_x": 106.58175,
+    "luas": "500",
+    "jenis": "Bukan Tematik "
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.58174914300002,
+     -6.172005121999973
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1334",
+    "fcode": null,
+    "namobj": "Pedestrian Jalur Hijau Jl. Jend. Sudirman",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "BUARAN INDAH ",
+    "alamat": "Jl. No.87, RT.005/RW.009, Buaran Indah, Kec. Tangerang, Kota Tangerang, Banten 15119",
+    "koord_y": -6.17678,
+    "koord_x": 106.64423,
+    "luas": "3000",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.644230692,
+     -6.176779443999976
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1341",
+    "fcode": null,
+    "namobj": "Bantaran Kali Mookervaart",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "TANGERANG",
+    "wadmkd": "SUKAASIH ",
+    "alamat": "Jl. Raya Daan Mogot RT.001/RW.003, Kel. Sukaasih, Kec. Tangerang, Kota Tangerang, Banten 15111",
+    "koord_y": -6.16554,
+    "koord_x": 106.64809,
+    "luas": "19200",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.648094173,
+     -6.165537412999981
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1352",
+    "fcode": null,
+    "namobj": "Median Jalan RW 09 Mutiara Pluit",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "PERIUK",
+    "wadmkd": "PERIUK",
+    "alamat": "Periuk, Kec. Periuk, Kota Tangerang, Banten",
+    "koord_y": -6.16409,
+    "koord_x": 106.59485,
+    "luas": "360",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.59485105200002,
+     -6.164092399000026
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "objectid": "1360",
+    "fcode": null,
+    "namobj": "Median Jl. Kahuripan Raya RW 016 Kel. Cibodas Baru",
+    "kategori": "Jalur Hijau/Pulau Jalan/Median",
+    "pengawas": null,
+    "wadmkc": "CIBODAS",
+    "wadmkd": "CIBODAS BARU",
+    "alamat": "Jl. Kahuripan Raya, RW.016, Uwung Jaya, Kec. Cibodas, Kota Tangerang, Banten 15138",
+    "koord_y": -6.2066,
+    "koord_x": 106.59941,
+    "luas": "302,9",
+    "jenis": "Bukan Tematik"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.59940782400002,
+     -6.206600396999988
+    ]
+   }
+  }
+ ]
+}
